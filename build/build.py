@@ -29,6 +29,26 @@ FOND_OVERRIDE = {"2026-05": (440.0, 344.30), "2026-06": (440.0, 344.30),
                  "2026-07": (440.0, 344.30), "2026-08": (440.0, 344.30),
                  "2026-09": (440.0, 344.30), "2026-10": (440.0, 344.30)}
 
+# TÁJÉKOZTATÓ sorok (NEM részei a közös összegnek) — havonta kézzel:
+# DEV_DEBT: a Fortuna Park Brand SRL nevén lévő lakrészek LEJÁRT tartozása az adott kimutatáskor
+#   (Restante + FRulment_restante + FRep_restante + Penaliz_total, a privát Kozos tablazat/ÉÉÉÉ_hó.csv-ből):
+#   "ÉÉÉÉ-HH": (lej, a tömb összes lejárt tartozásából %, lakrészek száma).  Május előtt nincs adat
+#   (a PDF-export levágta a hátralék-oszlopokat).
+DEV_DEBT = {"2026-05": (2851.08, 13, 6), "2026-06": (3780.78, 29, 6), "2026-07": (4270.29, 34, 6),
+            "2026-08": (4779.44, 37, 6), "2026-09": (5716.42, 47, 6), "2026-10": (5370.77, 74, 5)}
+# PENALTY: beszállítói késedelmi kötbér/kamat, amit az egyesület fizetett, és ami a 3C közös
+#   költségeiben (a szolgáltatói számlákban) benne van — a 3C-re eső rész, lejben + magyarázat.
+#   Forrás: a havi beszállítói számlák (Kozos tablazat/beszallitok_ÉÉÉÉ-HH.csv). Csak ott adj meg
+#   értéket (0-t is), ahol a hónap számlái megvannak; a hiányzó hónap üres marad.
+PENALTY = {
+ "2026-04": (126.23, "Solprim 109,18 lej (a vitatott áprilisi gázszámla késedelmi kötbére, májusban sztornózva) + RDE Harghita ~17,05 lej (a 3C-re eső rész)."),
+ "2026-05": (215.22, "Solprim 190,89 (májusi gázszámla) + 38,01 (az újra kiállított áprilisi számla) − 109,18 (az eredeti áprilisi kötbér sztornója) + Harghita Energy 75,90 (villany) + RDE Harghita ~19,60 (a 3C-re eső rész)."),
+ "2026-06": (46.11, "Solprim 29,93 (júniusi gázszámla) + RDE Harghita ~16,18 (a 3C-re eső rész)."),
+ "2026-07": (0.0, ""),
+ "2026-08": (1.61, "E.ON 1,61 lej késedelmi kamat a júliusi gázszámla 3 napos késése után."),
+ "2026-09": (0.0, ""),
+}
+
 HUMON = ['jan','feb','már','ápr','máj','jún','júl','aug','szept','okt','nov','dec']
 
 # A 16 KÖZÖS tétel: kulcs -> (megjelenített név, magyar megjegyzés, elosztás: apt|pers|cpi)
@@ -251,7 +271,18 @@ def main():
     grand=round(sum(colTot),2)
     top=max(rows,key=lambda x:x["total"])
     today = subprocess.run(["date","+%Y-%m-%d"],capture_output=True,text=True).stdout.strip()
-    data={"apts":44,"generated":today,"months":months,"rows":rows,"colTot":colTot,"grand":grand,
+    files=[mo["file"] for mo in months]
+    pen=[PENALTY[f][0] if f in PENALTY else None for f in files]
+    debt=[DEV_DEBT[f][0] if f in DEV_DEBT else None for f in files]
+    info=[
+     {"key":"Kotber","name":"Késedelmi kötbér","note":"késés miatt a beszállítóknak fizetve; már benne a fenti tételekben",
+      "vals":pen,"total":round(sum(v for v in pen if v is not None),2),"perApt":True,
+      "cellnotes":{codes[i]:PENALTY[f][1] for i,f in enumerate(files) if f in PENALTY and PENALTY[f][1]}},
+     {"key":"DevDebt","name":"Fortuna Park Brand SRL tartozása","note":"lejárt hátralék a kimutatáskor, összeg",
+      "vals":debt,"total":None,"perApt":False,
+      "cellnotes":{codes[i]:f"{DEV_DEBT[f][2]} lakrész · a tömb összes lejárt tartozásának {DEV_DEBT[f][1]}%-a" for i,f in enumerate(files) if f in DEV_DEBT}},
+    ]
+    data={"apts":44,"generated":today,"months":months,"rows":rows,"info":info,"colTot":colTot,"grand":grand,
           "topName":top["name"],"topNote":top["note"],"topTotal":top["total"],
           "topPct":round(top["total"]/grand*100)}
 
