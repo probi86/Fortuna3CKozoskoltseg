@@ -30,7 +30,7 @@ FOND_OVERRIDE = {"2026-05": (440.0, 344.30), "2026-06": (440.0, 344.30),
                  "2026-09": (440.0, 344.30), "2026-10": (440.0, 344.30)}
 
 # TÁJÉKOZTATÓ sorok (NEM részei a közös összegnek) — havonta kézzel:
-# DEV_DEBT: a Fortuna Park Brand SRL nevén lévő lakrészek LEJÁRT tartozása az adott kimutatáskor
+# DEV_DEBT: a fejlesztő nevén lévő lakrészek LEJÁRT tartozása az adott kimutatáskor
 #   (Restante + FRulment_restante + FRep_restante + Penaliz_total, a privát Kozos tablazat/ÉÉÉÉ_hó.csv-ből):
 #   "ÉÉÉÉ-HH": (lej, a tömb összes lejárt tartozásából %, lakrészek száma).  Május előtt nincs adat
 #   (a PDF-export levágta a hátralék-oszlopokat).
@@ -278,7 +278,7 @@ def main():
      {"key":"Kotber","name":"Késedelmi kötbér","note":"késés miatt a beszállítóknak fizetve; már benne a fenti tételekben",
       "vals":pen,"total":round(sum(v for v in pen if v is not None),2),"perApt":True,
       "cellnotes":{codes[i]:PENALTY[f][1] for i,f in enumerate(files) if f in PENALTY and PENALTY[f][1]}},
-     {"key":"DevDebt","name":"Fortuna Park Brand SRL tartozása","note":"lejárt hátralék a kimutatáskor, összeg",
+     {"key":"DevDebt","name":"Fejlesztő tartozása","note":"lejárt hátralék a kimutatáskor, összeg",
       "vals":debt,"total":None,"perApt":False,
       "cellnotes":{codes[i]:f"{DEV_DEBT[f][2]} lakrész · a tömb összes lejárt tartozásának {DEV_DEBT[f][1]}%-a" for i,f in enumerate(files) if f in DEV_DEBT}},
     ]
