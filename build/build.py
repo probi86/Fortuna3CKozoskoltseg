@@ -27,7 +27,7 @@ DATA_END   = "/* === DATA:END === */"
 # kimutatás Total sorából olvasható ki.
 FOND_OVERRIDE = {"2026-05": (440.0, 344.30), "2026-06": (440.0, 344.30),
                  "2026-07": (440.0, 344.30), "2026-08": (440.0, 344.30),
-                 "2026-09": (440.0, 344.30)}
+                 "2026-09": (440.0, 344.30), "2026-10": (440.0, 344.30)}
 
 HUMON = ['jan','feb','már','ápr','máj','jún','júl','aug','szept','okt','nov','dec']
 
@@ -81,7 +81,7 @@ def classify(d, c):
     if "MABOPROF" in d or "FUNYIRO" in d or "GAZON" in d: return "Maboprof"
     if "SZENZOR" in d: return "Szenzor"
     if "ACUMULATOR" in d: return "Acumulator lift"
-    if "BATERIE" in d: return "Baterie"
+    if "BATERIE" in d or "MILNIK" in d: return "Baterie"
     if "CURATENIE" in d: return "Curatenie"
     if d.strip().startswith("ADMINISTRARE"): return "Administrare"
     if c.startswith(("APA CANAL","CANALIZ")): return "Canalizare"
