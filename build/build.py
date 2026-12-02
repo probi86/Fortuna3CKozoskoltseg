@@ -47,6 +47,7 @@ PENALTY = {
  "2026-07": (0.0, ""),
  "2026-08": (1.61, "E.ON 1,61 lej késedelmi kamat a júliusi gázszámla 3 napos késése után."),
  "2026-09": (0.0, ""),
+ "2026-10": (0.0, ""),
 }
 
 HUMON = ['jan','feb','már','ápr','máj','jún','júl','aug','szept','okt','nov','dec']
